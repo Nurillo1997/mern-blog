@@ -1,0 +1,19 @@
+# Dependencies — yuklab olinadigan, saqlamaymiz
+node_modules/
+
+# Environment — maxfiy kalitlar, hech qachon git ga tushmaydi
+.env
+.env.local
+.env.*.local
+
+# Build papkalari
+dist/
+build/
+
+# Log fayllar
+*.log
+npm-debug.log*
+
+# OS fayllar
+.DS_Store
+Thumbs.db
