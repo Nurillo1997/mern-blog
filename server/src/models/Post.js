@@ -36,7 +36,7 @@ const postSchema = new mongoose.Schema(
 )
 
 // Saqlashdan oldin slug yaratish
-postSchema.pre('save', function (next) {
+postSchema.pre('save', async function () {
   if (this.isModified('title')) {
     this.slug = this.title
       .toLowerCase()
@@ -44,7 +44,6 @@ postSchema.pre('save', function (next) {
       .replace(/\s+/g, '-')
       + '-' + Date.now()
   }
-  next()
 })
 
 const Post = mongoose.model('Post', postSchema)
