@@ -4,6 +4,7 @@ import cors from 'cors'
 import connectDB from './config/db.js'
 import postRoutes from './routes/postRoutes.js'
 import authRoutes from './routes/authRoutes.js'
+import commentRoutes from './routes/commentRoutes.js'
 
 dotenv.config()
 
@@ -14,6 +15,7 @@ app.use(express.json())
 
 app.use('/api/auth', authRoutes)
 app.use('/api/posts', postRoutes)
+app.use('/api/posts/:postId/comments', commentRoutes)
 
 app.get('/', (req, res) => {
   res.json({ message: 'MERN Blog API ishlamoqda!' })

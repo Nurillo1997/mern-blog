@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getPostById, deletePost } from '../services/postService'
 import { useAuth } from '../context/AuthContext'
 import styles from './PostPage.module.css'
+import Comments from '../components/Comments'
 
 const PostDetailPage = () => {
   const [post, setPost] = useState(null)
@@ -63,6 +64,8 @@ const PostDetailPage = () => {
         </div>
       )}
       <div className={styles.content}>{post.content}</div>
+      {/* Comments */}
+      <Comments postId={post._id} />
     </div>
   )
 }
