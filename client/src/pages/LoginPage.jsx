@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import styles from './AuthPage.module.css'
 
 const LoginPage = () => {
   const [formData, setFormData] = useState({ email: '', password: '' })
@@ -28,34 +29,33 @@ const LoginPage = () => {
   }
 
   return (
-    <div style={{ maxWidth: '400px', margin: '4rem auto', padding: '2rem',
-      background: '#fff', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-      <h2 style={{ marginBottom: '1.5rem' }}>Kirish</h2>
-      {error && <p style={{ color: 'red', marginBottom: '1rem' }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '1rem' }}>
-          <label>Email</label>
-          <input type="email" name="email" value={formData.email}
-            onChange={handleChange} required
-            style={{ display: 'block', width: '100%', padding: '0.5rem',
-              marginTop: '0.25rem', border: '1px solid #ddd', borderRadius: '4px' }} />
-        </div>
-        <div style={{ marginBottom: '1.5rem' }}>
-          <label>Parol</label>
-          <input type="password" name="password" value={formData.password}
-            onChange={handleChange} required
-            style={{ display: 'block', width: '100%', padding: '0.5rem',
-              marginTop: '0.25rem', border: '1px solid #ddd', borderRadius: '4px' }} />
-        </div>
-        <button type="submit" disabled={loading}
-          style={{ width: '100%', padding: '0.75rem', background: '#4f46e5',
-            color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-          {loading ? 'Kirilmoqda...' : 'Kirish'}
-        </button>
-      </form>
-      <p style={{ marginTop: '1rem', textAlign: 'center' }}>
-        Akkaunt yo'qmi? <Link to="/register" style={{ color: '#4f46e5' }}>Ro'yxatdan o'ting</Link>
-      </p>
+    <div className={styles.container}>
+      <div className={styles.card}>
+        <h1 className={styles.title}>Xush kelibsiz</h1>
+        <p className={styles.subtitle}>Akkauntingizga kiring</p>
+        {error && <div className={styles.error}>{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <div className={styles.field}>
+            <label className={styles.label}>Email</label>
+            <input type="email" name="email" value={formData.email}
+              onChange={handleChange} required className={styles.input}
+              placeholder="email@example.com" />
+          </div>
+          <div className={styles.field}>
+            <label className={styles.label}>Parol</label>
+            <input type="password" name="password" value={formData.password}
+              onChange={handleChange} required className={styles.input}
+              placeholder="••••••••" />
+          </div>
+          <button type="submit" disabled={loading} className={styles.btnSubmit}>
+            {loading ? 'Kirilmoqda...' : 'Kirish'}
+          </button>
+        </form>
+        <p className={styles.footer}>
+          Akkaunt yo'qmi?{' '}
+          <Link to="/register" className={styles.footerLink}>Ro'yxatdan o'ting</Link>
+        </p>
+      </div>
     </div>
   )
 }
