@@ -1,31 +1,51 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { getAllPosts } from '../services/postService'
 import { useAuth } from '../context/AuthContext'
+import Pagination from '../components/Pagination'
 import styles from './HomePage.module.css'
 
 const HomePage = () => {
   const [posts, setPosts] = useState([])
+  const [pagination, setPagination] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [searchInput, setSearchInput] = useState('')
   const { user } = useAuth()
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const res = await getAllPosts()
-        setPosts(res.data)
-      } catch (err) {
-        setError('Postlarni yuklashda xato')
-      } finally {
-        setLoading(false)
-      }
+  const fetchPosts = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await getAllPosts(page, 10, search)
+      setPosts(res.data)
+      setPagination(res.pagination)
+    } catch (err) {
+      setError('Postlarni yuklashda xato')
+    } finally {
+      setLoading(false)
     }
-    fetchPosts()
-  }, [])
+  }, [page, search])
 
-  if (loading) return <div className={styles.loading}>Yuklanmoqda...</div>
-  if (error) return <div className={styles.error}>{error}</div>
+  useEffect(() => {
+    fetchPosts()
+  }, [fetchPosts])
+
+  // Search yuborilganda
+  const handleSearch = (e) => {
+    e.preventDefault()
+    setPage(1)
+    setSearch(searchInput)
+  }
+
+  // Search tozalanganda
+  const handleClear = () => {
+    setSearchInput('')
+    setSearch('')
+    setPage(1)
+  }
 
   return (
     <div className={styles.container}>
@@ -38,38 +58,87 @@ const HomePage = () => {
         )}
       </div>
 
-      {posts.length === 0 ? (
+      {/* Search */}
+      <form onSubmit={handleSearch} className={styles.searchForm}>
+        <div className={styles.searchWrapper}>
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Maqola qidiring..."
+            className={styles.searchInput}
+          />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className={styles.clearBtn}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+        <button type="submit" className={styles.searchBtn}>
+          Qidirish
+        </button>
+      </form>
+
+      {/* Search natijasi */}
+      {search && (
+        <p className={styles.searchResult}>
+          "{search}" bo'yicha {pagination?.total || 0} ta natija
+        </p>
+      )}
+
+      {/* Postlar */}
+      {loading ? (
+        <div className={styles.loading}>Yuklanmoqda...</div>
+      ) : error ? (
+        <div className={styles.error}>{error}</div>
+      ) : posts.length === 0 ? (
         <div className={styles.empty}>
-          <p>Hali hech qanday maqola yo'q.</p>
-          {user && (
+          <p>{search ? 'Hech narsa topilmadi.' : 'Hali hech qanday maqola yo\'q.'}</p>
+          {!search && user && (
             <Link to="/create-post" className={styles.emptyLink}>
               Birinchi maqolani yozing →
             </Link>
           )}
         </div>
       ) : (
-        posts.map((post) => (
-          <Link to={`/posts/${post._id}`} key={post._id}>
-            <div className={styles.postCard}>
-              <div className={styles.postInfo}>
-                <div className={styles.postMeta}>
-                  {post.author?.name} · {new Date(post.createdAt).toLocaleDateString('uz-UZ')}
+        <>
+          {posts.map((post) => (
+            <Link to={`/posts/${post._id}`} key={post._id}>
+              <div className={styles.postCard}>
+                <div className={styles.postInfo}>
+                  <div className={styles.postMeta}>
+                    {post.author?.name} · {new Date(post.createdAt).toLocaleDateString('uz-UZ')}
+                  </div>
+                  <h2 className={styles.postTitle}>{post.title}</h2>
+                  <p className={styles.postExcerpt}>
+                    {post.content.substring(0, 200)}
+                  </p>
                 </div>
-                <h2 className={styles.postTitle}>{post.title}</h2>
-                <p className={styles.postExcerpt}>
-                  {post.content.substring(0, 200)}
-                </p>
+                {post.coverImage && (
+                  <img
+                    src={post.coverImage}
+                    alt={post.title}
+                    className={styles.postImage}
+                  />
+                )}
               </div>
-              {post.coverImage && (
-                <img
-                  src={post.coverImage}
-                  alt={post.title}
-                  className={styles.postImage}
-                />
-              )}
-            </div>
-          </Link>
-        ))
+            </Link>
+          ))}
+
+          {pagination && (
+            <Pagination
+              pagination={pagination}
+              onPageChange={(p) => {
+                setPage(p)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            />
+          )}
+        </>
       )}
     </div>
   )

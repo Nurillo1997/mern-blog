@@ -1,16 +1,41 @@
 import Post from '../models/Post.js'
 
-// Barcha postlarni olish
+// Barcha postlarni olish (pagination + search)
 export const getAllPosts = async (req, res) => {
   try {
-    const posts = await Post.find({ isPublished: true })
+    const page = parseInt(req.query.page) || 1
+    const limit = parseInt(req.query.limit) || 10
+    const search = req.query.search || ''
+
+    // Search filter
+    const filter = {
+      isPublished: true,
+      ...(search && {
+        title: { $regex: search, $options: 'i' }
+      })
+    }
+
+    // Jami postlar soni
+    const total = await Post.countDocuments(filter)
+
+    // Postlarni olish
+    const posts = await Post.find(filter)
       .populate('author', 'name email')
       .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
 
     res.json({
       success: true,
-      count: posts.length,
       data: posts,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page < Math.ceil(total / limit),
+        hasPrevPage: page > 1,
+      }
     })
   } catch (error) {
     res.status(500).json({ success: false, message: error.message })
