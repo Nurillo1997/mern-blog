@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getPostById, deletePost } from '../services/postService'
 import { useAuth } from '../context/AuthContext'
+import { PostDetailSkeleton } from '../components/Skeleton'
 import styles from './PostPage.module.css'
 import Comments from '../components/Comments'
 
@@ -37,7 +38,7 @@ const PostDetailPage = () => {
     }
   }
 
-  if (loading) return <div className={styles.loading}>Yuklanmoqda...</div>
+  if (loading) return <PostDetailSkeleton />
   if (error) return <div className={styles.loading} style={{ color: 'var(--color-danger)' }}>{error}</div>
 
   const isAuthor = user && post.author && user._id === post.author._id

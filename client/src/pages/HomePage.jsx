@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getAllPosts } from '../services/postService'
 import { useAuth } from '../context/AuthContext'
 import Pagination from '../components/Pagination'
+import { PostCardSkeleton } from '../components/Skeleton'
 import styles from './HomePage.module.css'
 
 const HomePage = () => {
@@ -92,8 +93,12 @@ const HomePage = () => {
 
       {/* Postlar */}
       {loading ? (
-        <div className={styles.loading}>Yuklanmoqda...</div>
-      ) : error ? (
+  <div>
+    {Array.from({ length: 5 }).map((_, i) => (
+      <PostCardSkeleton key={i} />
+    ))}
+  </div>
+) : error ? (
         <div className={styles.error}>{error}</div>
       ) : posts.length === 0 ? (
         <div className={styles.empty}>
