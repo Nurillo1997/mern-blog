@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getPostById, updatePost } from '../services/postService'
+import ImageUpload from '../components/ImageUpload'
 import styles from './PostPage.module.css'
 
 const EditPostPage = () => {
@@ -9,6 +10,7 @@ const EditPostPage = () => {
   })
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const { id } = useParams()
   const navigate = useNavigate()
 
@@ -56,9 +58,13 @@ const EditPostPage = () => {
               onChange={handleChange} required className={styles.input} />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Muqova rasmi (URL)</label>
-            <input type="text" name="coverImage" value={formData.coverImage}
-              onChange={handleChange} className={styles.input} />
+            <label className={styles.label}>Muqova rasmi</label>
+            <ImageUpload
+              value={formData.coverImage}
+              onChange={(url) => setFormData((prev) => ({ ...prev, coverImage: url }))}
+              onUploadStart={() => setUploading(true)}
+              onUploadEnd={() => setUploading(false)}
+            />
           </div>
           <div className={styles.field}>
             <label className={styles.label}>Mazmun</label>
@@ -74,8 +80,8 @@ const EditPostPage = () => {
             </label>
           </div>
           <div className={styles.btnRow}>
-            <button type="submit" disabled={loading} className={styles.btnSubmit}>
-              {loading ? 'Saqlanmoqda...' : 'Saqlash'}
+            <button type="submit" disabled={loading || uploading} className={styles.btnSubmit}>
+              {uploading ? 'Rasm yuklanmoqda...' : loading ? 'Saqlanmoqda...' : 'Saqlash'}
             </button>
             <button type="button" onClick={() => navigate(`/posts/${id}`)}
               className={styles.btnCancel}>

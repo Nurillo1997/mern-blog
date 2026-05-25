@@ -86,16 +86,19 @@ export const updatePost = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Post topilmadi' })
     }
 
-    // Faqat o'z postini yangilay oladi
     if (post.author.toString() !== req.user._id.toString()) {
       return res.status(403).json({ success: false, message: 'Ruxsat yo\'q' })
     }
 
-    const updatedPost = await Post.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true }
-    )
+    // Faqat kerakli maydonlarni yangilash
+    const { title, content, coverImage, isPublished } = req.body
+
+    if (title) post.title = title
+    if (content) post.content = content
+    if (coverImage !== undefined) post.coverImage = coverImage
+    if (isPublished !== undefined) post.isPublished = isPublished
+
+    const updatedPost = await post.save()
 
     res.json({ success: true, data: updatedPost })
   } catch (error) {

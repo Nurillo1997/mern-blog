@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createPost } from '../services/postService'
+import ImageUpload from '../components/ImageUpload'
 import styles from './PostPage.module.css'
 
 const CreatePostPage = () => {
@@ -9,6 +10,7 @@ const CreatePostPage = () => {
   })
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const navigate = useNavigate()
 
   const handleChange = (e) => {
@@ -43,10 +45,13 @@ const CreatePostPage = () => {
               placeholder="Maqola sarlavhasi..." />
           </div>
           <div className={styles.field}>
-            <label className={styles.label}>Muqova rasmi (URL, ixtiyoriy)</label>
-            <input type="text" name="coverImage" value={formData.coverImage}
-              onChange={handleChange} className={styles.input}
-              placeholder="https://..." />
+            <label className={styles.label}>Muqova rasmi</label>
+            <ImageUpload
+              value={formData.coverImage}
+              onChange={(url) => setFormData((prev) => ({ ...prev, coverImage: url }))}
+              onUploadStart={() => setUploading(true)}
+              onUploadEnd={() => setUploading(false)}
+            />
           </div>
           <div className={styles.field}>
             <label className={styles.label}>Mazmun</label>
@@ -63,8 +68,8 @@ const CreatePostPage = () => {
             </label>
           </div>
           <div className={styles.btnRow}>
-            <button type="submit" disabled={loading} className={styles.btnSubmit}>
-              {loading ? 'Saqlanmoqda...' : 'Chiqarish'}
+            <button type="submit" disabled={loading || uploading} className={styles.btnSubmit}>
+              {uploading ? 'Rasm yuklanmoqda...' : loading ? 'Saqlanmoqda...' : 'Chiqarish'}
             </button>
             <button type="button" onClick={() => navigate('/')} className={styles.btnCancel}>
               Bekor qilish
