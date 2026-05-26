@@ -29,6 +29,10 @@ const postSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    tags: {
+      type: [String],
+      default: [],
+},
   },
   {
     timestamps: true, // createdAt va updatedAt avtomatik qo'shiladi

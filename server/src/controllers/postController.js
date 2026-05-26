@@ -9,11 +9,15 @@ export const getAllPosts = async (req, res) => {
 
     // Search filter
     const filter = {
-      isPublished: true,
-      ...(search && {
-        title: { $regex: search, $options: 'i' }
-      })
-    }
+  isPublished: true,
+  ...(search && {
+    title: { $regex: search, $options: 'i' }
+  }),
+  // tags filter qo'shildi
+  ...(req.query.tag && {
+    tags: req.query.tag
+  })
+}
 
     // Jami postlar soni
     const total = await Post.countDocuments(filter)
@@ -61,13 +65,14 @@ export const getPostById = async (req, res) => {
 // Yangi post yaratish
 export const createPost = async (req, res) => {
   try {
-    const { title, content, coverImage, isPublished } = req.body
+    const { title, content, coverImage, isPublished, tags } = req.body
 
     const post = await Post.create({
       title,
       content,
       coverImage,
       isPublished,
+      tags: tags || [],
       author: req.user._id, // auth middleware dan keladi (keyingi bosqich)
     })
 
@@ -91,12 +96,13 @@ export const updatePost = async (req, res) => {
     }
 
     // Faqat kerakli maydonlarni yangilash
-    const { title, content, coverImage, isPublished } = req.body
+    const { title, content, coverImage, isPublished, tags } = req.body
 
     if (title) post.title = title
     if (content) post.content = content
     if (coverImage !== undefined) post.coverImage = coverImage
     if (isPublished !== undefined) post.isPublished = isPublished
+    if (tags !== undefined) post.tags = tags
 
     const updatedPost = await post.save()
 
