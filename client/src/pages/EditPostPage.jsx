@@ -6,7 +6,7 @@ import styles from './PostPage.module.css'
 
 const EditPostPage = () => {
   const [formData, setFormData] = useState({
-    title: '', content: '', coverImage: '', isPublished: true,
+    title: '', content: '', coverImage: '', isPublished: true, tags: [],
   })
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -14,12 +14,29 @@ const EditPostPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
 
+  const [tagInput, setTagInput] = useState('')
+
+const handleTagKeyDown = (e) => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault()
+    const newTag = tagInput.trim().toLowerCase()
+    if (newTag && !formData.tags.includes(newTag)) {
+      setFormData((prev) => ({ ...prev, tags: [...prev.tags, newTag] }))
+    }
+    setTagInput('')
+  }
+}
+
+const removeTag = (tag) => {
+  setFormData((prev) => ({ ...prev, tags: prev.tags.filter((t) => t !== tag) }))
+}
+
   useEffect(() => {
     const fetchPost = async () => {
       try {
         const res = await getPostById(id)
-        const { title, content, coverImage, isPublished } = res.data
-        setFormData({ title, content, coverImage, isPublished })
+        const { title, content, coverImage, isPublished, tags } = res.data
+        setFormData({ title, content, coverImage, isPublished, tags: tags || [] })
       } catch (err) {
         setError('Post topilmadi')
       }
@@ -72,6 +89,26 @@ const EditPostPage = () => {
               onChange={handleChange} required rows={14}
               className={styles.textarea} />
           </div>
+
+          <div className={styles.field}>
+  <label className={styles.label}>Tags</label>
+  <div className={styles.tagsInput}>
+    {formData.tags.map((tag) => (
+      <span key={tag} className={styles.tag}>
+        #{tag}
+        <button type="button" onClick={() => removeTag(tag)}>×</button>
+      </span>
+    ))}
+    <input
+      type="text"
+      value={tagInput}
+      onChange={(e) => setTagInput(e.target.value)}
+      onKeyDown={handleTagKeyDown}
+      placeholder="Tag yozing, Enter bosing..."
+      className={styles.tagInputField}
+    />
+  </div>
+</div>
           <div className={styles.checkboxField}>
             <input type="checkbox" name="isPublished" id="isPublished"
               checked={formData.isPublished} onChange={handleChange} />
