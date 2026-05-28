@@ -5,6 +5,7 @@ import {
   createPost,
   updatePost,
   deletePost,
+  toggleLike,
 } from '../controllers/postController.js'
 import { protect } from '../middleware/authMiddleware.js'
 
@@ -18,5 +19,8 @@ router.get('/:id', getPostById)
 router.post('/', protect, createPost)
 router.put('/:id', protect, updatePost)
 router.delete('/:id', protect, deletePost)
+
+// Like / Unlike
+router.put('/:id/like', protect, toggleLike)
 
 export default router

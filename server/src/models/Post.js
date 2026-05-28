@@ -33,6 +33,12 @@ const postSchema = new mongoose.Schema(
       type: [String],
       default: [],
 },
+likes: {
+  type: [mongoose.Schema.Types.ObjectId],
+  ref: 'User',
+  default: [],
+},
+
   },
   {
     timestamps: true, // createdAt va updatedAt avtomatik qo'shiladi

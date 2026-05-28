@@ -133,3 +133,35 @@ export const deletePost = async (req, res) => {
     res.status(500).json({ success: false, message: error.message })
   }
 }
+
+// Like / Unlike post
+export const toggleLike = async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id)
+
+    if (!post) {
+      return res.status(404).json({ success: false, message: 'Post topilmadi' })
+    }
+
+    const userId = req.user._id
+    const isLiked = post.likes.includes(userId)
+
+    if (isLiked) {
+      // Unlike — olib tashlash
+      post.likes = post.likes.filter((id) => id.toString() !== userId.toString())
+    } else {
+      // Like — qo'shish
+      post.likes.push(userId)
+    }
+
+    await post.save()
+
+    res.json({
+      success: true,
+      liked: !isLiked,
+      likesCount: post.likes.length,
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
+  }
+}
