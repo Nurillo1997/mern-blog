@@ -87,7 +87,7 @@ const HomePage = () => {
       </form>
 
       {/* Tag filter */}
-{posts.length > 0 && (
+{posts.some((p) => p.tags?.length > 0) && (
   <div className={styles.tagFilter}>
     <button
       className={`${styles.tagBtn} ${activeTag === '' ? styles.tagBtnActive : ''}`}

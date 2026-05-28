@@ -54,6 +54,15 @@ const PostDetailPage = () => {
         <span>·</span>
         <span>{new Date(post.createdAt).toLocaleDateString('uz-UZ')}</span>
       </div>
+
+      {post.tags?.length > 0 && (
+  <div className={styles.postTags}>
+    {post.tags.map((tag) => (
+      <span key={tag} className={styles.postTag}>#{tag}</span>
+    ))}
+  </div>
+)}
+
       {isAuthor && (
         <div className={styles.actions}>
           <Link to={`/edit-post/${post._id}`} className={styles.btnEdit}>
