@@ -14,13 +14,14 @@ const HomePage = () => {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [searchInput, setSearchInput] = useState('')
+  const [activeTag, setActiveTag] = useState('')
   const { user } = useAuth()
-
+  
   const fetchPosts = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      const res = await getAllPosts(page, 10, search)
+      const res = await getAllPosts(page, 10, search, activeTag)
       setPosts(res.data)
       setPagination(res.pagination)
     } catch (err) {
@@ -28,7 +29,7 @@ const HomePage = () => {
     } finally {
       setLoading(false)
     }
-  }, [page, search])
+  }, [page, search, activeTag])
 
   useEffect(() => {
     fetchPosts()
@@ -43,10 +44,11 @@ const HomePage = () => {
 
   // Search tozalanganda
   const handleClear = () => {
-    setSearchInput('')
-    setSearch('')
-    setPage(1)
-  }
+  setSearchInput('')
+  setSearch('')
+  setActiveTag('')
+  setPage(1)
+}
 
   return (
     <div className={styles.container}>
@@ -84,6 +86,27 @@ const HomePage = () => {
         </button>
       </form>
 
+      {/* Tag filter */}
+{posts.length > 0 && (
+  <div className={styles.tagFilter}>
+    <button
+      className={`${styles.tagBtn} ${activeTag === '' ? styles.tagBtnActive : ''}`}
+      onClick={() => { setActiveTag(''); setPage(1) }}
+    >
+      All
+    </button>
+    {[...new Set(posts.flatMap((p) => p.tags))].map((tag) => (
+      <button
+        key={tag}
+        className={`${styles.tagBtn} ${activeTag === tag ? styles.tagBtnActive : ''}`}
+        onClick={() => { setActiveTag(tag); setPage(1) }}
+      >
+        #{tag}
+      </button>
+    ))}
+  </div>
+)}
+
       {/* Search natijasi */}
       {search && (
         <p className={styles.searchResult}>
@@ -120,6 +143,13 @@ const HomePage = () => {
                   </div>
                   <h2 className={styles.postTitle}>{post.title}</h2>
                   <p className={styles.postExcerpt}>
+                    {post.tags?.length > 0 && (
+  <div className={styles.postTags}>
+    {post.tags.map((tag) => (
+      <span key={tag} className={styles.postTag}>#{tag}</span>
+    ))}
+  </div>
+)}
                     {post.content.substring(0, 200)}
                   </p>
                 </div>

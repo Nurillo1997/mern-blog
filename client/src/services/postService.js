@@ -1,8 +1,9 @@
 import api from './api.js'
 
-export const getAllPosts = async (page = 1, limit = 10, search = '') => {
+export const getAllPosts = async (page = 1, limit = 10, search = '', tag = '') => {
   const params = new URLSearchParams({ page, limit })
   if (search) params.append('search', search)
+  if (tag) params.append('tag', tag)
   const { data } = await api.get(`/posts?${params}`)
   return data
 }
